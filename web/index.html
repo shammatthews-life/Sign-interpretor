@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="aether-web-studio" content="1" />
+  <title>Aether ISL Studio — Deaf-First Split-Screen YouTube &amp; 3D Sign Player</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c3aed'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='34'%3E%F0%9F%A4%9F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="/extension/shared/youtube-cue-manifest.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" id="gpu-dot"></span>
+      <div>
+        <h1>Aether ISL Studio</h1>
+        <p id="gpu-status">Connecting to local GPU runtime…</p>
+      </div>
+    </div>
+
+    <form class="url-bar" id="video-form">
+      <input
+        id="youtube-url"
+        type="text"
+        value="https://www.youtube.com/watch?v=sCiG6rlk2Bc"
+        placeholder="Paste any YouTube URL or 11-char Video ID…"
+        aria-label="YouTube URL"
+      />
+      <button type="submit" id="btn-load" class="btn-primary">Load &amp; Translate</button>
+    </form>
+
+    <div class="presets" id="video-presets" aria-label="Saved &amp; Benchmark Videos">
+      <button type="button" class="btn-chip active" data-vid="sCiG6rlk2Bc">1. Verb Tenses (sCiG6rlk2Bc)</button>
+      <button type="button" class="btn-chip" data-vid="y8tFSuOMAqQ">2. How to Vlog (y8tFSuOMAqQ)</button>
+      <button type="button" class="btn-chip" data-vid="B-zN3MbwFTg">3. Journey &amp; Trip (B-zN3MbwFTg)</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace" data-stage-size="balanced">
+    <!-- Left Column: YouTube Player + Deaf-First Cue & Gloss Studio -->
+    <section class="video-pane" aria-label="YouTube Video &amp; Cue Studio">
+      <div class="video-frame-wrap">
+        <div id="yt-player"></div>
+      </div>
+
+      <div class="cue-panel">
+        <div class="cue-meta">
+          <div class="cue-meta-left">
+            <span class="badge" id="job-badge">IDLE</span>
+            <span class="time-pill" id="cue-time">0:00.0</span>
+            <span id="cue-nmm" class="nmm-badge hidden"></span>
+          </div>
+          <div class="cue-meta-actions">
+            <button type="button" id="btn-prev-cue" class="btn-mini" title="Previous cue (Left Arrow)">◀ Prev</button>
+            <button type="button" id="btn-replay-cue" class="btn-mini" title="Replay current cue (R)">↺ Replay</button>
+            <button type="button" id="btn-next-cue" class="btn-mini" title="Next cue (Right Arrow)">Next ▶</button>
+            <button type="button" id="btn-toggle-timeline" class="btn-mini" title="Show/hide clickable cue timeline">Timeline</button>
+          </div>
+        </div>
+
+        <div class="cue-english" id="cue-english">Choose a video or click Load &amp; Translate to begin.</div>
+        <div class="cue-next hidden" id="cue-next"></div>
+        <div class="gloss-strip" id="cue-gloss" aria-label="Interactive ISL gloss sequence"></div>
+
+        <div id="cue-timeline" class="cue-timeline hidden" aria-label="Clickable video cue timeline"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Dedicated Rectangular 3D Aether Stage -->
+    <aside class="avatar-pane" aria-label="3D ISL Avatar">
+      <div class="avatar-header">
+        <div class="avatar-title">
+          <span class="ready-dot" id="aether-dot"></span>
+          <strong>AETHER 3D</strong>
+          <span id="stage-grammar-pill" class="stage-grammar-pill hidden"></span>
+        </div>
+        <div class="avatar-controls">
+          <button type="button" id="btn-swap-sides" class="btn-seg" title="Swap video and avatar sides">⇄</button>
+          <button type="button" id="btn-stage-width" class="btn-seg" title="Resize avatar stage width">460px</button>
+          <button type="button" id="btn-view-half" class="btn-seg active" title="Upper-body signing focus">Half</button>
+          <button type="button" id="btn-view-full" class="btn-seg" title="Full-body view">Full</button>
+          <button type="button" id="btn-backdrop" class="btn-seg" title="Cycle stage contrast backdrop">Dark</button>
+          <button type="button" id="btn-pacing" class="btn-seg" title="Adjust avatar pacing">1.0x</button>
+          <button type="button" id="btn-auto-slow" class="btn-seg active" title="Slow YouTube to 0.6x for fingerspelling or dense cues">Auto 0.6x</button>
+        </div>
+      </div>
+
+      <div class="avatar-stage" id="avatar-stage" data-backdrop="dark">
+        <canvas id="aether-canvas"></canvas>
+        <div id="aether-loading" class="loading-overlay">Loading 3D Aether Rig &amp; 741 ISL Signs…</div>
+
+        <div id="fs-banner" class="fs-banner hidden"></div>
+        <div id="web-hud" class="web-hud">Aether Ready</div>
+        <div class="cue-progress-track"><div id="cue-progress-fill" class="cue-progress-fill"></div></div>
+      </div>
+
+      <div class="avatar-stats">
+        <div><span>Active Sign</span><strong id="stat-sign">—</strong></div>
+        <div><span>Queue</span><strong id="stat-queue">0</strong></div>
+        <div><span>Video</span><strong id="stat-vrate">1.00x</strong></div>
+        <div><span>Avatar</span><strong id="stat-arate">1.00x</strong></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
